@@ -1,0 +1,28 @@
+﻿@charset "utf-8";
+/*全局样式
+---------------------------------------------*/
+section,article,aside,header,footer,nav,figure{ display:block; }
+body,h1,h2,h3,h4,h5,h6,p,blockquote,dl,dt,dd,ul,ol,li,pre,form,fieldset,legend,button,input,textarea,th,td,figure{ margin:0; padding:0; }
+body,button,input,select,textarea{ font:12px/1.5 "Microsoft Yahei"; }
+h1,h2,h3,h4,h5,h6,button,input,select,textarea{ font-size:100%; }
+address,cite,dfn,em,var{ font-style:normal; }
+code,kbd,pre,samp{ font-family:courier new,courier,monospace; }
+p,ul,li,dl,dd,dt,form,h1,h2,h3,h4,h5,h6{ list-style:none; }
+a{ color:#666; text-decoration:none; }
+a:hover{ color:#0089CD; text-decoration:none; }
+fieldset,img{ border:0; }
+table{ border-collapse:collapse; border-spacing:0; }
+input::-moz-focus-inner,button::-moz-focus-inner{ border:0;padding:0;outline:0; }
+.clear{ clear:both; font-size:0px; height:0px; overflow:hidden; } 
+
+/*统计报表table样式
+---------------------------------------------*/
+.container { font-family: 微软雅黑; margin: 10px auto; }
+h2 { font-size: 16px; padding: 10px 0; text-align:center; }
+.tb { width: 100%; border-collapse: collapse; border: solid 1px #E6E6E6; background-color: #fff; color: #666; display: table; white-space: nowrap; border-spacing: 5px; /*控制table cellspacing 为了兼容IE*/ }
+    .tb td, .tb th { line-height: 18px; white-space: normal; border-collapse: collapse; border: solid 1px #E6E6E6; padding: 5px; /*控制table cellpadding 为了兼容IE*/ }
+    .tb .header { font-size: 14px; font-weight: bold; color: #333; background-color: #F2F2F2; height: 38px; border-color: #E6E6E6; text-align: center; }
+    .tb .row { font-size: 13px; height: 36px; text-align: left; border: solid 1px #E6E6E6; color: #444; }
+    /*交替行*/
+    .tb .alternating { }
+    .tb .selected { font-weight: bold; color: #666; background-color: #F2F2F2; }

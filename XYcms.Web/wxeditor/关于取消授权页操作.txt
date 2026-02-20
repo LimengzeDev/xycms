@@ -1,0 +1,5 @@
+有些站长不喜欢我们这样的设置，直接想使用VIP页面作为主页面，操作方式如下：
+
+1. 通过 Dreamweaver 8 工具打开文件“vip.html”查找“<script src="js/sq.js" type="text/javascript"></script>”，将这段代码删掉；
+
+2. 将“vip.html”重命名为“index.html”，原先的“index.html”可以直接删掉。

@@ -1,0 +1,172 @@
+<!doctype html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta charset="utf-8" />
+    <title>KindEditor Main Test</title>
+    <link rel="stylesheet" href="./themes/default/default.css" />
+    <script src="/scripts/jquery/jquery-1.11.2.min.js"></script>
+    <script src="/scripts/layer/layer.js"></script>
+    <!--<script src="./kindeditor-src.js"></script>-->
+    <script src="./kindeditor.min.js"></script>
+</head>
+
+<body>
+    <div id="content"></div>
+
+    <script>
+        // 接口域名
+        var ctx = "";
+        // 上传网络图片接口
+        var uploadWebApi = '/tools/upload_ajax.ashx?action=PosteFile&site_id=<%=this.site_id %>&IsWater=1';
+
+        KindEditor.ready(function (K) {
+            var editor = K.create('#content', {
+                minHeight: 380,
+                allowMediaUpload: true,
+                allowFileUpload: true,
+                allowImageUpload: true,
+                allowFileManager: true,   //允许访问图片空间，默认false
+                allowMediaSize: 20,         //限制媒体上传20M
+                allowFileSize: 10,             //限制文件上传10M
+                allowImageSize: 5,          //限制图片上传5M
+                imageFileLimit: 10,          //限制图片一次同时上传10张
+                uploadJson: '/tools/upload_ajax.ashx?action=EditorFile&site_id=<%=this.site_id %>&IsWater=1',
+                fileManagerJson: '/tools/upload_ajax.ashx?action=ManagerFile&site_id=<%=this.site_id %>',
+                afterCreate: function () {
+                    var editorObj = this;
+                    var doc = editorObj.edit.doc;
+                    $(doc.body).bind('paste', function (event) {
+                        setTimeout(function () {
+                            // 处理bug
+                            var useless = $(doc.body).find(".__kindeditor_paste__");
+                            if (useless) {
+                                useless.removeAttr("style");
+                                useless.removeClass("__kindeditor_paste__");
+                            }
+                            var imgs = $(doc.body).find("img");
+                            $.each(imgs, function (index, item) {
+                                // layer
+                                layerindex = layer.load(1, {
+                                    shade: [0.3, '#fff'],
+                                    content: '转存中',
+                                    success: function (layero) {
+                                        layero.find('.layui-layer-content').css({
+                                            'padding-top': '39px',
+                                            'width': '120px',
+                                            'margin-left': '-60px'
+                                        });
+                                    }
+                                });
+                                var _that = $(this);
+                                //var imgData = decodeURIComponent(_that.attr("src"));
+                                var imgData = _that.attr("src");
+
+                                //console.log(imgData);
+
+                                if (imgData.indexOf("file://") > -1) {
+                                    layer.close(layerindex);
+                                } else if (imgData.indexOf("data:") > -1) {
+                                    // 上传粘贴板中的截图到服务器，使用ajax上传文件需要使用FormData
+                                    var form = document.imgForm;
+                                    var formData = new FormData(form);
+
+                                    //base64方式一，后台接收base64数据
+                                    //formData.append("file", imgData);
+
+                                    //base64方式二，后台接收二进制数据，后台方法共用BlobFile
+                                    var bstr = atob(imgData.split(',')[1]);    //将base64编码解码，去掉data:image/png;base64,部分
+                                    var n = bstr.length;
+                                    var u8arr = new Uint8Array(n);
+                                    while (n--) {
+                                        u8arr[n] = bstr.charCodeAt(n);
+                                    }
+                                    var file = new File([u8arr], 'a.jpg', { type: 'image/jpg' })
+                                    formData.append("file", file);
+
+                                    //blob文件方式，后台接收二进制数据
+                                    //var blob = dataURLtoBlob(imgData);
+                                    //var file = new File([blob], 'a.jpg', { type: 'image/jpg' })
+                                    //formData.append("file", file);
+
+
+                                    //通过createObjectURL弄出来的是临时blob路径不是blob对象, 不要误解, 一般用来图片预览
+                                    //var blobUrl = URL.createObjectURL(blob)
+                                     
+                                    //注意，ajax使用FormData上传文件时， $.ajax需要设置processData: false,contentType: false，否则会报错”无效调用“
+                                    $.ajax({
+                                        type: "POST",
+                                        url: "/tools/upload_ajax.ashx?action=BlobFile&site_id=<%=this.site_id %>",
+                                        data: formData,
+                                        dataType: "text",
+                                        async: false,//异步无法重置图片
+                                        processData: false,
+                                        contentType: false,
+                                        success: function (returnUrl) {
+                                            // 重置图片
+                                            if (returnUrl != "") {
+                                                _that.attr('src', returnUrl);
+                                                _that.attr('data-ke-src', returnUrl);
+                                                _that.attr('alt', '');
+                                            }
+                                        },
+                                        complete: function () {
+                                            layer.close(layerindex);
+                                        },
+                                        error: function () {
+                                            console.log("blob error")
+                                        }
+                                    });
+                                } else if (imgData.indexOf("/upload/") === -1) {
+                                    // 不是本站的图片，使用ajax上传其他网络图片
+                                    $.ajax({
+                                        type: "POST",
+                                        url: "/tools/upload_ajax.ashx?action=WebFile&site_id=<%=this.site_id %>",
+                                        data: { url: imgData },
+                                        dataType: "text",
+                                        async: false,//异步无法重置图片
+                                        success: function (returnUrl) {
+                                            // 重置图片
+                                            _that.attr('src', returnUrl);
+                                            _that.attr('data-ke-src', returnUrl);
+                                            _that.attr('alt', '');
+                                        },
+                                        complete: function () {
+                                            layer.close(layerindex);
+                                        },
+                                        error: function () {
+                                            console.log("poste error")
+                                        }
+                                    });
+                                } else {
+                                    // 本站网络图片不处理
+                                    layer.close(layerindex);
+                                }
+                            });
+                        }, 10);
+                    });
+                },
+                afterUpload: function (url, res, uploadType) {
+                    //console.log('afterUpload',uploadType,res);
+                }
+            });
+        });
+
+        // base64转blob对象
+        function dataURLtoBlob(dataurl) {
+            var arr = dataurl.split(','),
+                mime = arr[0].match(/:(.*?);/)[1],
+                bstr = atob(arr[1]),
+                n = bstr.length,
+                u8arr = new Uint8Array(n);
+            while (n--) {
+                u8arr[n] = bstr.charCodeAt(n);
+            }
+            return new Blob([u8arr], { type: mime });
+        }
+    </script>
+
+    <p><a href="./test/">更多测试...</a></p>
+</body>
+
+</html>

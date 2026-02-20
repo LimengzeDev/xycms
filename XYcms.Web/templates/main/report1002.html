@@ -1,0 +1,90 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title></title>
+  <link href="/admin/skin/default/style.css" rel="stylesheet" type="text/css" />
+    <link href="<%templateskin%>/css/report.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" charset="utf-8" src="{config.webpath}scripts/jquery/jquery-1.11.2.min.js"></script>
+    <script type="text/javascript" charset="utf-8" src="/scripts/datepicker/WdatePicker.js"></script>
+    <style type="text/css">
+      .container{width:800px;}
+    </style>
+  <script>
+    $(function(){
+      $("#btnSearch").click(function(){
+        window.location.href=window.location.pathname+"?txtStart="+$("#txtStart").val().trim()+"&txtEnd="+$("#txtEnd").val().trim();
+      });
+    })
+  </script>
+</head>
+<body>
+      	<%set string _start="",_end="" %>
+        <%if(Request.QueryString["txtStart"]!=null) %>
+        	<%set _start=Request.QueryString["txtStart"]%>
+        <%/if%>
+        <%if(Request.QueryString["txtEnd"]!=null) %>
+        	<%set _end=Request.QueryString["txtEnd"]%>
+        <%/if%>
+    <div class="container">
+      <div style="text-align:center;margin-bottom:15px;">
+            <form method="get" autocomplete="off">
+                开始时间：<input id="txtStart" type="text" value="<%=_start %>" class="input Wdate" onfocus="WdatePicker({maxDate:&#39;#F{ $dp.$D(\&#39;txtEnd\&#39;)}&#39;,dateFmt:&#39;yyyy-MM-dd&#39;})" placeholder="开始时间" style="width:120px;" />
+                结束时间：<input id="txtEnd" type="text" value="<%=_end %>" class="input Wdate" onfocus="WdatePicker({minDate:&#39;#F{ $dp.$D(\&#39;txtStart\&#39;)}&#39;,dateFmt:&#39;yyyy-MM-dd&#39;})" placeholder="结束时间" style="width:120px;" />
+                <input id="btnSearch" type="button" value="查询" class="btn" />
+            </form>
+        </div>
+
+        <h2>各单位上传的新闻数统计</h2>
+        <%set string sqlStr=@"select distinct case when isnull(real_name,'')='' then '(导数据前)' else real_name end real_name
+                              ,sum(cat673) over (partition by b.real_name) sum673
+                              ,sum(cat674) over (partition by b.real_name) sum674
+                              ,sum(cat854) over (partition by b.real_name) sum854
+                              ,sum(cat675) over (partition by b.real_name) sum675
+                              ,sum(cat673+cat674+cat854+cat675) over (partition by b.real_name) sumAll
+                               from (
+                              select user_id,
+                              case when category_id=673 then 1 else 0  end cat673,
+                              case when category_id=674 then 1 else 0 end cat674,
+                              case when category_id=854 then 1 else 0 end cat854,
+                              case when category_id=675 then 1 else 0 end cat675
+                              from xy_article 
+                              where site_id=25   and  category_id in(673,674,854,675) "
+                             
+        %>
+
+         <%if(!string.IsNullOrWhiteSpace(_start)) %>
+         	<%set  sqlStr=sqlStr+" and add_time>='"+_start+"'" %>
+         <%/if%>
+         <%if(!string.IsNullOrWhiteSpace(_end)) %>
+         	<%set  sqlStr=sqlStr+" and add_time<='"+_end+"'" %>
+         <%/if%>
+           
+         <%set sqlStr=sqlStr+@" ) t left join xy_manager b on t.[user_id]=b.id 
+                              order by sumAll desc "
+          %>
+
+        <%set DataTable list=new XYcms.Web.Plugin.Analyse.analyse().query_sql(sqlStr,null)%>
+        <table class="tb">
+            <tr class="header">
+                <th>单位</th>
+                <th>一句话</th>
+                <th>图片</th>
+                <th>重要</th>
+                <th>视频</th>
+                <th>合计</th>
+            </tr>
+            <%foreach(DataRow dr in list.Rows)%>
+            <tr class="row">
+                <td>{dr[real_name]}</td>
+                <td style="text-align:center;">{dr[sum673]}</td>
+                <td style="text-align:center;">{dr[sum674]}</td>
+                <td style="text-align:center;">{dr[sum854]}</td>
+                <td style="text-align:center;">{dr[sum675]}</td>
+                <td style="text-align:center;">{dr[sumAll]}</td>
+            </tr>
+            <%/foreach%>
+        </table>
+    </div>
+</body>
+</html>

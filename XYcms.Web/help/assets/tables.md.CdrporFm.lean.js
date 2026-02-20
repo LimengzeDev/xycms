@@ -1,0 +1,1 @@
+import{_ as d,c as e,o as r,ag as c}from"./chunks/framework.CGLxXxVD.js";const y=JSON.parse('{"title":"5、数据表说明","description":"","frontmatter":{},"headers":[],"relativePath":"tables.md","filePath":"tables.md"}'),a={name:"tables.md"};function o(i,t,n,h,_,l){return r(),e("div",null,t[0]||(t[0]=[c("",18)]))}const m=d(a,[["render",o]]);export{y as __pageData,m as default};

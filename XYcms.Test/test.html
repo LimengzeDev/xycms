@@ -1,0 +1,25 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+    <script src="/scripts/jquery-1.11.2.min.js"></script>
+
+    <script>
+        $(function () {
+            $("#btn").click(function () {
+                var data = 'data={"touser":"o6LBp581ZZDkwVN886nwdPqRg9zg","template_id":"khG2pcwsp9ooX49GMTFCXFwewmllAWrRokBZKIwXpro","link":"http://www.baidu.com","data":{"first":{"value":"XX家长，您的报名信息已审核！","color":"#000000"},"keyword1":{"value":"幼升小信息采集","color":"#000000"},"keyword2":{"value":"成功","color":"#000000"},"remark":{"value":"2020-10-10","color":"#000000"}}}';
+                $.post("/ajax/wx.ashx?action=SendTemplateMessage", data, function (e) {
+                    $("div.msg").html(JSON.stringify(e));
+                },"json");
+            })
+        })
+    </script>
+</head>
+<body>
+    <div>
+        <input id="btn" type="button" value="button" />
+        <div class="msg"></div>
+    </div>
+</body>
+</html>

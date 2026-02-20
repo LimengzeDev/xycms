@@ -1,0 +1,135 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width" />
+    <meta name="keywords" content="高德地图,高德地图API，高德地图自定义工具，高德地图所见即所得工具" />
+    <meta name="description" content="高德地图API自定义地图，帮助用户在可视化操作下生成高德地图" />
+    <title>高德地图API自定义地图</title>
+    <!--引用高德地图API-->
+    <style type="text/css">
+        html, body { margin: 0; padding: 0; }
+
+        html,
+        body,
+        #container { width: 100%; height: 100%; }
+    </style>
+</head>
+
+<body>
+    <!--高德地图容器-->
+    <div id="container"></div>
+    <!-- 加载地图JSAPI脚本 -->
+    <!--https://webapi.amap.com/maps?v=1.4.15&key=6cdd367b31ba9d0a24aea1d4ea21dcfc&plugin=AMap.PlaceSearch,AMap.ToolBar-->
+    <script src="https://webapi.amap.com/maps?v=2.0&key=6cdd367b31ba9d0a24aea1d4ea21dcfc&plugin=AMap.PlaceSearch,AMap.ToolBar,AMap.Geocoder"></script>
+
+    <script>
+        function getParam(name) {
+            return location.href.match(new RegExp('[?&]' + name + '=([^?&]+)', 'i')) ? decodeURIComponent(RegExp.$1) : '';
+        }
+        var locationParam = getParam('location').split(",");
+        var lnglat = new AMap.LngLat(locationParam[0], locationParam[1]);
+        var zoomParam = getParam('zoom');
+        var poiid = getParam('poiid');
+
+
+        var map = new AMap.Map('container', {
+            center: lnglat,
+            zoom: zoomParam //初始化地图层级
+        }),
+            toolBar = new AMap.ToolBar({
+                position: {
+                    top: '20px',
+                    right: '20px'
+                }
+            });
+
+        map.addControl(toolBar);
+
+        geocoder = new AMap.Geocoder({
+            //city: "010", //城市设为北京，默认：“全国”
+            //radius: 1000 //范围，默认：500
+        });
+
+        var placeSearch = new AMap.PlaceSearch();
+
+        //详情查询，根据已知一个POI ID，要查询对应POI的详细信息
+        //placeSearch.getDetails(poiid, function (status, result) {
+        //    if (status === 'complete' && result.info === 'OK') {
+        //        placeSearch_CallBack(result);
+        //    }
+        //});
+
+
+        //创建信息窗体
+        var infoWindow = new AMap.InfoWindow({
+            autoMove: true,
+            offset: { x: 0, y: -30 }
+        });
+
+        //回调函数
+        function placeSearch_CallBack(data) {
+            var poiArr = data.poiList.pois;
+
+            //添加marker
+            var marker = new AMap.Marker({
+                map: map,
+                position: poiArr[0].location
+            });
+
+            //鼠标点击marker弹出自定义的信息窗体
+            marker.on('click', function () {
+                infoWindow.open(map, marker.getPosition());
+            });
+
+            map.setCenter(marker.getPosition());
+            infoWindow.setContent(createContent(poiArr[0]));
+            infoWindow.open(map, marker.getPosition());
+        }
+
+        //添加marker
+        var marker = new AMap.Marker({
+            map: map,
+            position: lnglat
+        });
+
+
+        //鼠标点击marker弹出自定义的信息窗体
+        marker.on('click', function () {
+            geocoder.getAddress(lnglat, function (status, result) {
+                if (status === 'complete' && result.regeocode) {
+                    var address = result.regeocode.formattedAddress;
+
+                    infoWindow.setContent(address);
+                    infoWindow.open(map, lnglat);
+                } else {
+                    log.error('根据经纬度查询地址失败')
+                }
+            });
+        });
+
+        //监听标注的点击事件
+        //AMap.event.addListener(marker, 'click', function (e) {
+        //    new AMap.InfoWindow({
+        //        content: content,
+        //        offset: new AMap.Pixel(0, -30)
+        //    }).open(map, marker.getPosition());
+        //});
+
+        //自动触发事件
+        //AMap.event.trigger(marker, "click");
+
+        //信息窗体内容
+        function createContent(poi) {
+            var s = [];
+            s.push('<div class="info-title">' + poi.name + '</div><div class="info-content">' + "地址：" + poi.address);
+            s.push("电话：" + poi.tel);
+            s.push("类型：" + poi.type);
+            s.push('<div>');
+            return s.join("<br>");
+        }
+
+    </script>
+</body>
+</html>

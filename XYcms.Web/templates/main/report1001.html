@@ -1,0 +1,35 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title></title>
+    <link href="<%templateskin%>/css/report.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" charset="utf-8" src="{config.webpath}scripts/jquery/jquery-1.11.2.min.js"></script>
+    <style type="text/css">
+      .container{width:600px;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>各单位发布的政务公开中的文件通知数统计</h2>
+        <%set string sqlStr=@"select case when isnull(real_name,'')='' then '(导数据前)' else real_name end real_name,count(1) num from xy_article a left join xy_manager b on a.[user_id]=b.id
+        where site_id=4 and a.category_id=6
+        group by b.real_name
+        order by num desc "
+        %>
+        <%set DataTable list=query_sql(sqlStr,null)%>
+        <table class="tb">
+            <tr class="header">
+                <th>单位</th>
+                <th>数量</th>
+            </tr>
+            <%foreach(DataRow dr in list.Rows)%>
+            <tr class="row">
+                <td>{dr[real_name]}</td>
+              <td style="text-align:center;">{dr[num]}</td>
+            </tr>
+            <%/foreach%>
+        </table>
+    </div>
+</body>
+</html>

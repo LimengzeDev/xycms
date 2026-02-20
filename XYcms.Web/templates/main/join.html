@@ -1,0 +1,69 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<%set XYcms.Model.article_category cmodel=get_category_model(call_index)%>
+<title>加入我们</title>
+<link rel="stylesheet" href="<%templateskin%>/css/iconfont/iconfont.css" />
+<link rel="stylesheet" href="<%templateskin%>/css/common.css" />
+<link rel="stylesheet" href="<%templateskin%>/css/join.css" />
+<script src="<%templateskin%>/js/jquery-2.1.1.min.js"></script>
+<script src="<%templateskin%>/js/default.js"></script>
+</head>
+<body>
+
+<!--Header-->
+<%template src="_head.html"%>
+<!--/Header-->
+<div class="bd">
+     <img src="<%templateskin%>/image/image2/学云官网-加入我们1024版_02.jpg">	
+  </div>
+<div class="zpzw" >
+<div class="news_nav">
+<h2>招聘职位</h2>
+<ul class="dj">
+   <%set DataTable dt_zpzwt=get_category_child_list("content", "ceshi",0,"")%>
+    <%if(cmodel!=null)%>
+      <%foreach(DataRow dr in dt_zpzwt.Rows)%>
+        <%if({dr[id]}=={cmodel.id.ToString()})%>
+          <li class="dj1"><a href="<%linkurl("join",{dr[call_index]})%>">{dr[title]}</a></li>
+        <%else%>
+          <li class=""><a href="<%linkurl("join",{dr[call_index]})%>">{dr[title]}</a></li>
+        <%/if%>
+      <%/foreach%>
+    <%else%>
+      <%loop lp dt_zpzwt%>
+        <%if(lp__loop__id==1)%>
+          <li class="dj1"><a href="<%linkurl("join",{lp[call_index]})%>">{lp[title]}</a></li>
+       <%else%>
+          <li class=""><a href="<%linkurl("join",{lp[call_index]})%>">{lp[title]}</a></li>
+        <%/if%>
+      <%/loop%>
+    <%/if%>
+</ul>
+</div>
+ 
+<div class="zwms">
+     <%if call_index==""%>
+    <%if dt_zpzwt!=null&&dt_zpzwt.Rows.Count>0%>
+      <%set string content=dt_zpzwt.Rows[0]["content"].ToString() %>
+      {content}
+    <%/if %>
+  <%else%>
+    {cmodel.content}
+  <%/if%>	
+  </div>
+     <div class="clr"></div>
+</div>
+</div>  
+          <div>
+              <p>***************************</p>
+              <p>category_id:{category_id}</p>
+              <p>category_index:{category_index}</p>
+              <p>call_index:{call_index}</p>
+          </div>
+<!--Footer-->
+<%template src="_foot.html"%>
+<!--/Footer-->
+</body>
+</html>

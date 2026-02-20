@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>管理员登录</title>
+    <meta name="renderer" content="webkit" />
+    <meta name="force-rendering" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <link href="/admin/skin/default/style.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="/scripts/jquery/jquery-1.11.2.min.js"></script>
+
+    <script type="text/javascript">
+        $(function () {
+            //检测IE
+            if ('undefined' == typeof (document.body.style.maxHeight)) {
+                window.location.href = 'ie6update.html';
+            }
+            else {
+                //$.ajax({
+                //    type: "post",
+                //    url: "/tools/submit_ajax.ashx?action=admin_logout",
+                //    dataType: "json",
+                //    complete: function () {
+                //        //更换验证码
+                //        $("#linkCode").click();
+                //    },
+                //    success: function (res) {
+                //    }
+                //});
+            }
+        });
+
+        function login() {
+            $("#btnSubmit").attr("disabled", "disabled");
+
+            $.ajax({
+                type: "post",
+                url: "/api/auth/Login",
+                data: {
+                    txtUserName: $("#txtUserName").val(),
+                    txtPassword: $("#txtPassword").val(),
+                    txtCode: $("#txtCode").val()
+                },
+                dataType: "json",
+                complete: function () {
+                    $("#btnSubmit").removeAttr("disabled");
+                },
+                success: function (res) {
+                    if (res.code == 200) {
+                        window.location.href = "/admin";
+                    }
+                    else {
+                        $("#msgtip").html(res.msg);
+                        $("#linkCode").click();
+                    }
+                },
+                error: function (res) {
+                    $("#msgtip").html("登录失败，网络发生错误！");
+                    $("#linkCode").click();
+                }
+            });
+
+            return false;
+        }
+        //切换验证码
+        function ToggleCode(obj, codeurl) {
+            $(obj).children("img").eq(0).attr("src", codeurl + "?time=" + Math.random());
+            return false;
+        }
+    </script>
+</head>
+
+
+<body class="loginbody">
+    <form id="form1" method="post">
+        <!--<div style="width:100%; height:100%; min-width:300px; min-height:260px;"></div>-->
+        <div class="login-wrap">
+            <div class="login-logo">LOGO</div>
+            <div class="login-form">
+                <div class="col">
+                    <input name="txtUserName" type="text" id="txtUserName" class="login-input" placeholder="管理员账号" title="管理员账号" />
+                    <label class="icon user" for="txtUserName"></label>
+                </div>
+                <div class="col">
+                    <input name="txtPassword" type="password" id="txtPassword" class="login-input" placeholder="管理员密码" title="管理员密码" />
+                    <label class="icon pwd" for="txtPassword"></label>
+                </div>
+                <div class="col" style="text-align:left">
+                    <input name="txtCode" type="text" id="txtCode" class="login-input" style="display: inline-block; width: 120px;" placeholder="验证码" title="验证码" />
+                    <label class="icon pwd" for="txtCode"></label>
+                    <a id="linkCode" href="javascript:;" style="display:inline-block" onclick="ToggleCode(this, '/tools/verify_code.ashx');return false;"><img src="/tools/verify_code.ashx" width="100" height="40" style="vertical-align:middle;" /></a>
+                </div>
+                <div class="col">
+                    <input type="submit" id="btnSubmit" name="btnSubmit" onclick="return login()" value="登 录" class="login-btn" />
+                </div>
+            </div>
+            <div class="login-tips"><i></i><div id="msgtip" style="display:inline-block">请输入用户名和密码</div></div>
+        </div>
+
+        <div class="copy-right">
+            <p>
+                Copyright © 2012-
+                <script>document.write((new Date).getFullYear());</script>
+            </p>
+        </div>
+    </form>
+</body>
+</html>
